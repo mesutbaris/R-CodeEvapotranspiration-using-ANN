@@ -1,0 +1,250 @@
+
+# Calling Data from Arcgis
+install.packages("arcgisbinding", repos="https://r.esri.com", type="win.binary")
+
+library(arcgisbinding)
+arc.check_product()
+
+T3DataCalledFromArcgis <- arc.open(path = 'G:/Other computers/AnjelikaShip/METRICArcgis/Et_Compare_EC_Modis.gdb/US_Ne1Sur_Points')
+
+T3DataCalled_select <- arc.select(object = T3DataCalledFromArcgis, fields = c('OBJECTID', 'L1_28_32_B1', 'L1_28_32_B2', 'L1_28_32_B3', 'L1_28_32_B4', 'L1_28_32_B5', 'L1_28_32_B6', 'L1_28_32_B7', 'L1_28_32_B8', 'L1_28_32_B10', 'L1_28_32_B11', 'L2SP_28_32_B10ST', 'ET_EC', 'ET_EC_L1T10'))
+
+## Counting no data cells and modifying those point
+
+sum(is.na(T3DataCalled_select$L1_28_32_B6))
+
+p=c(0,0,0)
+n=1
+
+for (i in 1: 422201) {
+  if (sum(is.na(DataCalled_select[i,14])==1)) {
+    p[n]=i ; n=n+1;
+    
+    #DataCalled_select[i,7]=(DataCalled_select[i-1,7]-DataCalled_select[i-2,7])/(DataCalled_select[i-1,5]-DataCalled_select[i-2,5])*(DataCalled_select[i,5]-DataCalled_select[i-2,5])+DataCalled_select[i-2,7]
+    #DataCalled_select[i,12]= DataCalled_select[i-1,12]
+    #DataCalled_select[i,15]= DataCalled_select[i-1,15]
+    
+    #DataCalled_select[i,13]=(DataCalled_select[i-1,13]-DataCalled_select[i-2,13])/(DataCalled_select[i-1,10]-DataCalled_select[i-2,10])*(DataCalled_select[i,10]-DataCalled_select[i-1,10])+DataCalled_select[i-1,13]
+    #DataCalled_select[i,14]= DataCalled_select[i-1,14]
+  }
+}
+
+p=c(0,0,0)
+n=1
+for (i in 1: 422201) {
+  if (DataCalled_select[i,13]>500) {
+    p[n]=i ; n=n+1;
+    
+    DataCalled_select[i,13]= DataCalled_select[i-1,13]
+  }
+}
+
+#Normalizing data
+T3DataCalled_select_normalz=T3DataCalled_select
+T3DataCalled_select_normalz$L1_28_32_B1=(T3DataCalled_select$L1_28_32_B1-min(T3DataCalled_select$L1_28_32_B1))/(max(T3DataCalled_select$L1_28_32_B1)-min(T3DataCalled_select$L1_28_32_B1))
+T3DataCalled_select_normalz$L1_28_32_B2=(T3DataCalled_select$L1_28_32_B2-min(T3DataCalled_select$L1_28_32_B2))/(max(T3DataCalled_select$L1_28_32_B2)-min(T3DataCalled_select$L1_28_32_B2))
+T3DataCalled_select_normalz$L1_28_32_B3=(T3DataCalled_select$L1_28_32_B3-min(T3DataCalled_select$L1_28_32_B3))/(max(T3DataCalled_select$L1_28_32_B3)-min(T3DataCalled_select$L1_28_32_B3))
+T3DataCalled_select_normalz$L1_28_32_B4=(T3DataCalled_select$L1_28_32_B4-min(T3DataCalled_select$L1_28_32_B4))/(max(T3DataCalled_select$L1_28_32_B4)-min(T3DataCalled_select$L1_28_32_B4))
+T3DataCalled_select_normalz$L1_28_32_B5=(T3DataCalled_select$L1_28_32_B5-min(T3DataCalled_select$L1_28_32_B5))/(max(T3DataCalled_select$L1_28_32_B5)-min(T3DataCalled_select$L1_28_32_B5))
+T3DataCalled_select_normalz$L1_28_32_B6=(T3DataCalled_select$L1_28_32_B6-min(T3DataCalled_select$L1_28_32_B6))/(max(T3DataCalled_select$L1_28_32_B6)-min(T3DataCalled_select$L1_28_32_B6))
+T3DataCalled_select_normalz$L1_28_32_B7=(T3DataCalled_select$L1_28_32_B7-min(T3DataCalled_select$L1_28_32_B7))/(max(T3DataCalled_select$L1_28_32_B7)-min(T3DataCalled_select$L1_28_32_B7))
+T3DataCalled_select_normalz$L1_28_32_B8=(T3DataCalled_select$L1_28_32_B8-min(T3DataCalled_select$L1_28_32_B8))/(max(T3DataCalled_select$L1_28_32_B8)-min(T3DataCalled_select$L1_28_32_B8))
+T3DataCalled_select_normalz$L1_28_32_B10=(T3DataCalled_select$L1_28_32_B10-min(T3DataCalled_select$L1_28_32_B10))/(max(T3DataCalled_select$L1_28_32_B10)-min(T3DataCalled_select$L1_28_32_B10))
+T3DataCalled_select_normalz$L1_28_32_B11=(T3DataCalled_select$L1_28_32_B11-min(T3DataCalled_select$L1_28_32_B11))/(max(T3DataCalled_select$L1_28_32_B11)-min(T3DataCalled_select$L1_28_32_B11))
+
+T3DataCalled_select_normalz$ET_EC=(T3DataCalled_select$ET_EC-min(T3DataCalled_select$ET_EC))/(max(T3DataCalled_select$ET_EC)-min(T3DataCalled_select$ET_EC))
+T3DataCalled_select_normalz$ET_EC_L1T10=(T3DataCalled_select$ET_EC_L1T10-min(T3DataCalled_select$ET_EC_L1T10))/(max(T3DataCalled_select$ET_EC_L1T10)-min(T3DataCalled_select$ET_EC_L1T10))
+
+# shuffled data 
+DataCalled_select_shufl=DataCalled_select_normalz[sample(nrow(DataCalled_select_normalz)),]
+DataCalled_select_shufl=DataCalled_select_shufl[sample(nrow(DataCalled_select_shufl)),]
+Data20000point=DataCalled_select_shufl[1:20000,]
+
+
+
+
+
+
+# Output data frame
+
+ANN_output=data.frame(row_id=c(1:20000),'ET_ins_normlz'=Data20000point$ET_ins,'ANN_output'=c(1:20000),
+                      'ET_ins_normlz_01'=c(1:20000), 'ANN_output_01'=c(1:20000))
+
+
+library(Metrics)
+
+
+##### Training ANN model
+rm(Nnfit1)
+set.seed(500)
+library(neuralnet)
+
+Nnfit1=neuralnet(ET_ins~B1_Alpo+B2_Alpo+B3_Alpo+B4_Alpo+B5_Alpo+B6_Alpo+B7_Alpo+B8_Alpo+B10_Alpo+B11_Alpo,
+                 data=Data20000point[500:2000,c(2:11,15)],
+                 hidden=c(6,12),
+                 ## when need specify noruns in each layer  hidden=c(3,2), means 3 eurons in first and 2 neurons in second layer
+                 
+                 err.fct = "sse",
+                 
+                 linear.output = FALSE)
+plot(Nnfit1)
+
+#####  Testing the ANN model
+
+ANN_output1=compute(Nnfit1,Data20000point[,c(2:11)])
+ModelPredictTest=ANN_output1["net.result"]
+ANN_output$ANN_output=ModelPredictTest$net.result
+
+rm(ANN_output1,ModelPredictTest)
+ANN_output$ANN_output_01=ifelse(ANN_output$ANN_output>0.5,1,0)
+ANN_output$ET_ins_normlz_01=ifelse(ANN_output$ET_ins_normlz>0.5,1,0)
+
+
+ConfMatrix=data.frame('TT'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==1 & ANN_output$ANN_output_01[10001:20000]==1), 
+                      'FF'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==0 & ANN_output$ANN_output_01[10001:20000]==0),
+                      'TF'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==1 & ANN_output$ANN_output_01[10001:20000]==0),
+                      'FT'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==0 & ANN_output$ANN_output_01[10001:20000]==1),
+                      'R_MSE'=rmse(ANN_output$ET_ins_normlz,ANN_output$ANN_output))
+ConfMatrix
+# Model output for all points normalized data
+
+
+# Saving data
+
+saveRDS(DataCalledFromArcgis,file= "G:/Other computers/My Laptop (2)/METRICArcgis/R_works/METRIC_ANN_Alpu/DataCalledFromArcgis.rds")
+saveRDS(DataCalled_select,file= "G:/Other computers/My Laptop (2)/METRICArcgis/R_works/METRIC_ANN_Alpu/DataCalled_select.rds")
+saveRDS(DataCalled_select_shufl,file= "G:/Other computers/My Laptop (2)/METRICArcgis/R_works/METRIC_ANN_Alpu/DataCalled_select_shufl.rds")
+saveRDS(Data2000point,file= "G:/Other computers/My Laptop (2)/METRICArcgis/R_works/METRIC_ANN_Alpu/Data2000point.rds")
+saveRDS(Normlz_Data2000point,file= "G:/Other computers/My Laptop (2)/METRICArcgis/R_works/METRIC_ANN_Alpu/Normlz_Data2000point.rds")
+
+
+# Reduction in number of input data
+
+## Single band ignore
+
+##### Training ANN model
+rm(Nnfit1)
+set.seed(500)
+library(neuralnet)
+
+Nnfit1=neuralnet(ET_ins~B1_Alpo+B2_Alpo+B6_Alpo+B7_Alpo+B8_Alpo,
+                 data=Data20000point[500:2000,c(2,3,7,8,9,15)],
+                 hidden=c(6,12),
+                 ## when need specify noruns in each layer  hidden=c(3,2), means 3 eurons in first and 2 neurons in second layer
+                 
+                 err.fct = "sse",
+                 
+                 linear.output = FALSE)
+#plot(Nnfit1)
+
+#####  Testing the ANN model
+
+ANN_output1=compute(Nnfit1,Data20000point[,c(2,3,7,8,9)])
+ModelPredictTest=ANN_output1["net.result"]
+ANN_output$ANN_output=ModelPredictTest$net.result
+
+rm(ANN_output1,ModelPredictTest)
+ANN_output$ANN_output_01=ifelse(ANN_output$ANN_output>0.5,1,0)
+ANN_output$ET_ins_normlz_01=ifelse(ANN_output$ET_ins_normlz>0.5,1,0)
+
+
+ConfMatrix=data.frame('TT'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==1 & ANN_output$ANN_output_01[10001:20000]==1), 
+                      'FF'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==0 & ANN_output$ANN_output_01[10001:20000]==0),
+                      'TF'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==1 & ANN_output$ANN_output_01[10001:20000]==0),
+                      'FT'=sum(ANN_output$ET_ins_normlz_01[10001:20000]==0 & ANN_output$ANN_output_01[10001:20000]==1),
+                      'R_MSE'=rmse(ANN_output$ET_ins_normlz,ANN_output$ANN_output))
+ConfMatrix
+
+## Every point ET estimation using fitted ANN model
+
+T3DataCalled_select[c('ET_ANN')]=T3DataCalled_select_normalz$ET_EC_L1T10
+
+ANN_output1=compute(Nnfit1,T3DataCalled_select_normalz[,c(2:11)])
+ModelPredictTest=ANN_output1["net.result"]
+T3DataCalled_select_normalz[c('ET_ANN_normlz')]=ModelPredictTest$net.result
+
+rm(ANN_output1,ModelPredictTest)
+DataCalled_select_normalz[c('ET_ins_ANN_normlz_01')]=ifelse(DataCalled_select_normalz$ET_ins_ANN_normlz>0.5,1,0)
+DataCalled_select_normalz[c('ET_ins_normlz_01')]=ifelse(DataCalled_select_normalz$ET_ins>0.5,1,0)
+
+ConfMatrix=data.frame('TT'=sum(DataCalled_select_normalz$ET_ins_normlz_01==1 & DataCalled_select_normalz$ET_ins_ANN_normlz_01==1), 
+                      'FF'=sum(DataCalled_select_normalz$ET_ins_normlz_01==0 & DataCalled_select_normalz$ET_ins_ANN_normlz_01==0),
+                      'TF'=sum(DataCalled_select_normalz$ET_ins_normlz_01==1 & DataCalled_select_normalz$ET_ins_ANN_normlz_01==0),
+                      'FT'=sum(DataCalled_select_normalz$ET_ins_normlz_01==0 & DataCalled_select_normalz$ET_ins_ANN_normlz_01==1),
+                      'R_MSE'=rmse(DataCalled_select_normalz$ET_ins,DataCalled_select_normalz$ET_ins_ANN_normlz))
+ConfMatrix
+
+# Redistribution of Normalized data (Un-normalization)
+
+DataCalled_select[c('ET_ins_ANN')]=DataCalled_select_normalz$ET_ins_ANN_normlz*(max(DataCalled_select$ET_ins)-min(DataCalled_select$ET_ins))+min(DataCalled_select$ET_ins)
+rmse(DataCalled_select$ET_ins,DataCalled_select$ET_ins_ANN)
+plot(DataCalled_select$ET_ins,DataCalled_select$ET_ins_ANN)
+
+
+arc.write("G:/Other computers/My Laptop (2)/METRICArcgis/METRiC.gdb/ResultForTransferToArcgis.dbf",ResultForTransferToArcgis)
+
+G:\Other computers\My Laptop (2)\METRICArcgis\METRiC.gdb
+
+
+
+##  Complementary codes for calculation of ET from Nnfit1 model trained with Alpu data and calculated for US_Ne1 input data
+
+
+
+# Calling Data from Arcgis
+library(arcgisbinding)
+arc.check_product()
+
+T3DataCalledFromArcgis <- arc.open(path = 'G:/Other computers/AnjelikaShip/METRICArcgis/Et_Compare_EC_Modis.gdb/US_Ne1Sur_Points')
+
+T3DataCalled_select <- arc.select(object = T3DataCalledFromArcgis, fields = c('OBJECTID', 'L1_28_32_B1', 'L1_28_32_B2', 'L1_28_32_B3', 'L1_28_32_B4', 'L1_28_32_B5', 'L1_28_32_B6', 'L1_28_32_B7', 'L1_28_32_B8', 'L1_28_32_B10', 'L1_28_32_B11', 'L2SP_28_32_B10ST', 'ET_EC', 'ET_EC_L1T10'))
+
+
+#Normalizing data
+T3DataCalled_select_normalz=T3DataCalled_select
+T3DataCalled_select_normalz$L1_28_32_B1=(T3DataCalled_select$L1_28_32_B1-min(DataCalled_select$B1_Alpo))/(max(DataCalled_select$B1_Alpo)-min(DataCalled_select$B1_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B2=(T3DataCalled_select$L1_28_32_B2-min(DataCalled_select$B2_Alpo))/(max(DataCalled_select$B2_Alpo)-min(DataCalled_select$B2_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B3=(T3DataCalled_select$L1_28_32_B3-min(DataCalled_select$B3_Alpo))/(max(DataCalled_select$B3_Alpo)-min(DataCalled_select$B3_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B4=(T3DataCalled_select$L1_28_32_B4-min(DataCalled_select$B4_Alpo))/(max(DataCalled_select$B4_Alpo)-min(DataCalled_select$B4_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B5=(T3DataCalled_select$L1_28_32_B5-min(DataCalled_select$B5_Alpo))/(max(DataCalled_select$B5_Alpo)-min(DataCalled_select$B5_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B6=(T3DataCalled_select$L1_28_32_B6-min(DataCalled_select$B6_Alpo))/(max(DataCalled_select$B6_Alpo)-min(DataCalled_select$B6_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B7=(T3DataCalled_select$L1_28_32_B7-min(DataCalled_select$B7_Alpo))/(max(DataCalled_select$B7_Alpo)-min(DataCalled_select$B7_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B8=(T3DataCalled_select$L1_28_32_B8-min(DataCalled_select$B8_Alpo))/(max(DataCalled_select$B8_Alpo)-min(DataCalled_select$B8_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B10=(T3DataCalled_select$L1_28_32_B10-min(DataCalled_select$B10_Alpo))/(max(DataCalled_select$B10_Alpo)-min(DataCalled_select$B10_Alpo))
+T3DataCalled_select_normalz$L1_28_32_B11=(T3DataCalled_select$L1_28_32_B11-min(DataCalled_select$B11_Alpo))/(max(DataCalled_select$B11_Alpo)-min(DataCalled_select$B11_Alpo))
+
+#T3DataCalled_select_normalz$ET_EC=(T3DataCalled_select$ET_EC-min(T3DataCalled_select$ET_EC))/(max(T3DataCalled_select$ET_EC)-min(T3DataCalled_select$ET_EC))
+#T3DataCalled_select_normalz$ET_EC_L1T10=(T3DataCalled_select$ET_EC_L1T10-min(T3DataCalled_select$ET_EC_L1T10))/(max(T3DataCalled_select$ET_EC_L1T10)-min(T3DataCalled_select$ET_EC_L1T10))
+
+
+
+## Every point ET estimation using fitted ANN model and US-Ne1 input data
+
+T3DataCalled_select[c('ET_ANN_normalized')]=T3DataCalled_select_normalz$ET_EC_L1T10
+
+ANN_output1=compute(Nnfit1,T3DataCalled_select_normalz[,c(2:11)])
+ModelPredictTest=ANN_output1["net.result"]
+T3DataCalled_select_normalz[c('ET_ANN_normlz')]=ModelPredictTest$net.result
+
+rm(ANN_output1,ModelPredictTest)
+
+
+# Redistribution of Normalized data (Un-normalization)
+
+T3DataCalled_select$ET_ANN=T3DataCalled_select_normalz$ET_ANN_normlz *(max(DataCalled_select$ET_ins)-min(DataCalled_select$ET_ins))+min(DataCalled_select$ET_ins)
+rmse(DataCalled_select$ET_ins,DataCalled_select$ET_ins_ANN)
+plot(DataCalled_select$ET_ins,DataCalled_select$ET_ins_ANN)
+
+# Transfer to Arcgis
+
+T3Result=T3DataCalled_select[,c(1,15)]
+saveRDS(T3Result,file= "G:/Other computers/AnjelikaShip/METRICArcgis/R_works/T3Result.rds")
+saveRDS(T3DataCalled_select,file= "G:/Other computers/AnjelikaShip/METRICArcgis/R_works/T3DataCalled_select.rds")
+saveRDS(T3DataCalled_select_normalz,file= "G:/Other computers/AnjelikaShip/METRICArcgis/R_works/T3DataCalled_select_normalz.rds")
+
+
+arc.write("E:/Ogrenci_KAD/CBS_PhD/MustafaHoca/METRICArcgis/Et_Compare_EC_Modis.gdb/T3result",T3Result)
+E:\Ogrenci_KAD\CBS_PhD\MustafaHoca\METRICArcgis\Et_Compare_EC_Modis.gdb
+
+US_Ne1Sur_Points2
+
